@@ -11,6 +11,8 @@ const RESERVED = ["feed", "joins", "discover", "search", "create", "category", "
 const JOIN_RE = /^(participar( do grupo)?|join( group)?)$/i;
 const COMPOSE_RE = /^(escreva algo|write something|no que você está pensando|what's on your mind|criar publicação|create (a )?(public )?post)/i;
 const PUBLISH_RE = /^(publicar|postar|post)$/i;
+const NEXT_RE = /^(avançar|próximo|next)$/i;
+const COMPOSE_BOX_RE = /escreva|publica|crie|pensando|write|post|mind/i;
 const PRIVACY = t => /grupo p[úu]blico|public group/i.test(t) ? "publico" : /grupo privado|private group/i.test(t) ? "privado" : "";
 const pagePrivacy = () => PRIVACY((document.querySelector('[role="main"]') || document.body).innerText.slice(0, 4000));
 // nos cartões da busca o Facebook escreve só "Público · 12 mil membros" / "Privado · …"
@@ -56,32 +58,50 @@ async function engage({ comments, doLike, doComment, count, min, max }) {
   return n ? { ok: 1, done: n } : { err: aborted ? "interrompido" : "nenhum post encontrado" };
 }
 
+// clique completo (ponteiro + mouse): alguns botões do Facebook ignoram o .click() simples
+const press = el => {
+  el.scrollIntoView({ block: "center" });
+  const r = el.getBoundingClientRect(), o = { bubbles: true, cancelable: true, view: window, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, button: 0 };
+  for (const t of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) el.dispatchEvent(new (t.startsWith("pointer") ? PointerEvent : MouseEvent)(t, o));
+};
+// janela de publicação = o [role=dialog] que tem campo de texto editável. A página costuma ter outras janelas abertas
+// ao mesmo tempo (aviso de PIN do Messenger, notificações), então não dá para pegar "a primeira" nem "a última".
+const composer = () => {
+  const found = [...document.querySelectorAll('[role="dialog"]')].map(dlg => ({ dlg, box: dlg.querySelector('[role="textbox"][contenteditable="true"]') })).filter(c => c.box);
+  return found.find(c => btn(c.dlg, PUBLISH_RE) || btn(c.dlg, NEXT_RE)) || found.find(c => COMPOSE_BOX_RE.test(c.box.getAttribute("aria-label") || c.box.getAttribute("aria-placeholder") || "")) || found.pop() || null;
+};
+
 async function post({ text, image }) {
   const open = await waitFor(() => btn(document, COMPOSE_RE), 6000);
   if (!open) return btn(document, JOIN_RE)
     ? { err: "você ainda não participa deste grupo (use Grupos › Entrar)", code: "notMember", privacy: pagePrivacy() }
-    : { err: "campo de publicação não encontrado (grupo fechado para posts ou aguardando aprovação?)" };
+    : { err: "campo de publicação não encontrado (grupo fechado para posts ou aguardando aprovação?)", code: "noComposeButton" };
   open.click();
-  const box = await waitFor(() => dialog()?.querySelector('[role="textbox"][contenteditable="true"]'));
-  if (!box) return { err: "a janela de publicação não abriu" };
-  await sleep(600);
-  typeInto(box, text);
+  let c = await waitFor(composer, 5000);
+  if (!c) { press(btn(document, COMPOSE_RE) || open); c = await waitFor(composer, 8000); } // segunda tentativa com o clique completo
+  if (!c) return { err: "a janela de publicação não abriu", code: "composerNotOpen" };
+  await sleep(800);
+  c.box.click(); typeInto(c.box, text);
+  await sleep(500);
+  if (!(c.box.textContent || "").trim()) return { err: "o texto não entrou no campo de publicação", code: "textNotTyped" };
   if (image) {
-    const find = () => dialog()?.querySelector('input[type="file"][accept*="image"]');
-    if (!find()) btn(dialog(), /foto|photo/i)?.click();
+    const find = () => c.dlg.querySelector('input[type="file"][accept*="image"]') || document.querySelector('[role="dialog"] input[type="file"][accept*="image"]');
+    if (!find()) btn(c.dlg, /foto|photo/i)?.click();
     const input = await waitFor(find);
-    if (!input) return { err: "campo de imagem não encontrado" };
+    if (!input) return { err: "campo de imagem não encontrado", code: "noImageInput" };
     const blob = await (await fetch(image)).blob();
     const ext = (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
     const dt = new DataTransfer(); dt.items.add(new File([blob], `mf-fibral.${ext}`, { type: blob.type }));
     input.files = dt.files; input.dispatchEvent(new Event("change", { bubbles: true }));
     await sleep(4000);
   }
-  // o botão só fica clicável quando o texto/imagem terminam de carregar
-  const publish = await waitFor(() => { const b = btn(dialog() || document, PUBLISH_RE); return b && b.getAttribute("aria-disabled") !== "true" ? b : null; }, 20000);
-  if (!publish) return { err: "botão Publicar não ficou disponível" };
+  // o botão só fica clicável quando o texto/imagem terminam de carregar; alguns grupos têm uma etapa "Avançar" antes
+  const ready = re => { const d = composer()?.dlg || c.dlg, b = btn(d, re); return b && b.getAttribute("aria-disabled") !== "true" ? b : null; };
+  let publish = await waitFor(() => ready(PUBLISH_RE) || ready(NEXT_RE), 20000);
+  if (publish && NEXT_RE.test(label(publish))) { publish.click(); await sleep(1500); publish = await waitFor(() => ready(PUBLISH_RE), 15000); }
+  if (!publish) return { err: "botão Publicar não ficou disponível", code: "noPublishButton" };
   publish.click();
-  return await waitFor(() => !document.querySelector('[role="dialog"] [role="textbox"][contenteditable="true"]'), 25000) ? { ok: 1 } : { err: "a publicação não foi confirmada" };
+  return await waitFor(() => !c.box.isConnected && !composer(), 25000) ? { ok: 1 } : { err: "a publicação não foi confirmada (a janela continuou aberta)", code: "notConfirmed" };
 }
 
 async function join() {
@@ -148,7 +168,10 @@ async function extract({ priv = "" } = {}) {
 const diag = () => {
   try {
     const rotulos = [...new Set([...document.querySelectorAll('[role="button"]')].map(b => label(b).replace(/\s+/g, " ").slice(0, 40)).filter(Boolean))].slice(0, 40);
-    return { url: location.href.slice(0, 200), idioma: document.documentElement.lang || "", titulo: document.title.slice(0, 80), janela: !!document.querySelector('[role="dialog"]'), posts: document.querySelectorAll('[role="article"]').length, botoes: rotulos };
+    const nomes = root => [...new Set([...root.querySelectorAll('[role="button"]')].map(b => label(b).replace(/\s+/g, " ").slice(0, 40)).filter(Boolean))];
+    const janelas = [...document.querySelectorAll('[role="dialog"]')].map(d => ({ nome: (d.getAttribute("aria-label") || "").slice(0, 60), campoTexto: !!d.querySelector('[role="textbox"][contenteditable="true"]'), rotuloCampo: (d.querySelector('[role="textbox"]')?.getAttribute("aria-label") || d.querySelector('[role="textbox"]')?.getAttribute("aria-placeholder") || "").slice(0, 60), arquivo: !!d.querySelector('input[type="file"]'), botoes: nomes(d).slice(0, 30) }));
+    const main = document.querySelector('[role="main"]');
+    return { url: location.href.slice(0, 200), idioma: document.documentElement.lang || "", titulo: document.title.slice(0, 80), janelas, posts: document.querySelectorAll('[role="article"]').length, botoes: (main ? nomes(main) : rotulos).slice(0, 40) };
   } catch { return null; }
 };
 chrome.runtime.onMessage.addListener((m, _s, reply) => {

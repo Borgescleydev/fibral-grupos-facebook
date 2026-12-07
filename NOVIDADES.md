@@ -1,5 +1,11 @@
 # Novidades
 
+## 1.2.1 · 2026-12-07
+
+- Correção: a publicação falhava com "a janela de publicação não abriu" quando havia outro aviso aberto no Facebook (ex.: PIN do Messenger)
+- Publicação em grupos que têm a etapa Avançar antes de Postar
+- Registro de erros mais detalhado sobre as janelas abertas na página
+
 ## 1.2.0 · 2026-12-07
 
 - Registro de erros em Ajustes, com relatório para enviar ao suporte
