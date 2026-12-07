@@ -19,10 +19,10 @@ const STATUS = { novo: "Novo", membro: "Membro", pendente: "Pendente" };
 const PRESETS = [["Dias úteis · 9h", [1, 2, 3, 4, 5], ["09:00"]], ["Seg, qua e sex · 8h e 18h", [1, 3, 5], ["08:00", "18:00"]], ["Todo dia · 12h", [0, 1, 2, 3, 4, 5, 6], ["12:00"]]];
 const VARS = [["telefone", "Telefone"], ["whatsapp", "Link do WhatsApp"], ["link", "Link do modelo"], ["site", "Site"], ["cidade", "Cidade"], ["empresa", "Empresa"], ["grupo", "Nome do grupo"]];
 
-const st = { groups: [], templates: [], campaigns: [], log: [], counter: {}, settings: {}, run: null, extracted: [], extractedSrc: "", extractedQuery: "", extractedPriv: "", update: null, updateChecked: 0, updatedTo: null };
+const st = { groups: [], templates: [], campaigns: [], log: [], counter: {}, settings: {}, run: null, extracted: [], extractedSrc: "", extractedQuery: "", extractedPriv: "", update: null, updateChecked: 0, updatedTo: null, errors: [], errorsSeen: 0 };
 const V = { tab: "home", gtab: "list", q: "", tag: "", stat: "", priv: "", orig: "", xpriv: "", sel: [], gedit: null, add: "", bulkTag: "", bulkStat: "", more: 200,
   ext: { src: "joined", query: "", priv: "" }, xsel: [], camp: null, step: 1, cq: "", ctag: "", err: "", adv: false, newTime: "09:00",
-  tplKind: "post", tpl: null, prev: "", pick: false, hl: "", hq: "", resetAsk: false, upd: null, pasta: "" }; // upd: {busy, msg, err} do botão Atualizar; pasta: nome da pasta conectada
+  tplKind: "post", tpl: null, prev: "", pick: false, hl: "", hq: "", resetAsk: false, eopen: null, upd: null, pasta: "" }; // upd: {busy, msg, err} do botão Atualizar; pasta: nome da pasta conectada
 
 const cfg = () => U.cfg(st.settings);
 const used = t => st.counter?.day === U.ymd() ? st.counter[t] || 0 : 0;
@@ -48,6 +48,17 @@ function download(name, text, type = "application/json") {
   a.href = URL.createObjectURL(new Blob([text], { type }));
   a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+// erros do painel vão para o registro (Ajustes › Registro de erros); quem grava é o background
+const logErr = (where, msg, ctx = {}, stack = "") => chrome.runtime.sendMessage({ cmd: "logErr", where, msg: String(msg), ctx, stack: String(stack || "") }).catch(() => {});
+window.addEventListener("error", e => logErr("painel", e.message || "erro não tratado", { arquivo: (e.filename || "").split("/").pop(), linha: e.lineno, tela: V.tab }, e.error?.stack));
+window.addEventListener("unhandledrejection", e => logErr("painel", e.reason?.message || String(e.reason), { tela: V.tab }, e.reason?.stack));
+const errosNovos = () => st.errors.filter(e => e.ts > (st.errorsSeen || 0)).length;
+function relatorio() { // tudo que ajuda a reproduzir, sem os textos dos modelos nem a lista de grupos
+  const c = cfg();
+  return { assinatura: U.SIGN.por, produto: U.SIGN.produto, versao: VERSAO, geradoEm: new Date().toISOString(), navegador: navigator.userAgent, idioma: navigator.language,
+    resumo: { grupos: st.groups.length, modelos: st.templates.length, campanhas: st.campaigns.length, limites: c.limits, pausa: [c.min, c.max] },
+    erros: st.errors, historico: st.log.slice(0, 150) };
 }
 let toastT, undoFn, focusNext, caret = null; // caret: última posição do cursor no texto do modelo
 function toast(msg, undo) {
@@ -394,6 +405,18 @@ function vHist() {
     ${list.slice(0, 300).map(e => logLine(e, true)).join("") || empty("hist", "Sem registros", "As execuções aparecem aqui.")}`;
 }
 
+// ================= Registro de erros
+const ONDE = { facebook: "Facebook", executor: "Executor", painel: "Painel", atualizacao: "Atualização" };
+function vErr() {
+  const list = st.errors;
+  return `<div class="bar-top"><button class="btn ghost ic" data-a="tab" data-t="set" aria-label="Voltar">${ico("back")}</button><div class="grow"><h2 class="title">Registro de erros</h2><p class="sub">${n1(list.length, "erro registrado", "erros registrados")} · versão ${VERSAO}</p></div></div>
+    <p class="hint mb">Cada falha fica guardada com o contexto da página. Envie o relatório para o suporte: é com ele que a correção sai numa próxima atualização.</p>
+    <div class="row wrap mb"><button class="btn pri" data-a="eExport" ${list.length ? "" : "disabled"}>${ico("down")}Baixar relatório</button><button class="btn" data-a="eCopy" ${list.length ? "" : "disabled"}>${ico("copy")}Copiar</button><button class="btn dng push" data-a="eClear" ${list.length ? "" : "disabled"}>${ico("trash")}Limpar</button></div>
+    ${list.slice(0, 200).map((e, i) => { const open = V.eopen === e.ts + ":" + i; return `<div class="errline"><button class="errh" data-a="eOpen" data-k="${e.ts}:${i}" aria-expanded="${open}"><i class="lv err"></i><span class="grow"><span class="m">${esc(e.msg)}</span><span class="meta">${fmtT(e.ts)} · <span class="chip">${ONDE[e.where] || esc(e.where)}</span> v${esc(e.v || "?")}${e.ctx?.grupo ? " · " + esc(e.ctx.grupo) : ""}</span></span></button>
+      ${open ? `<pre class="errd">${esc(JSON.stringify(e.ctx || {}, null, 1))}${e.stack ? "\n\n" + esc(e.stack) : ""}</pre>` : ""}</div>`; }).join("")
+      || empty("check", "Nenhum erro registrado", "Quando uma ação falhar por defeito ou mudança no Facebook, ela aparece aqui.")}`;
+}
+
 // ================= Ajustes
 function vSet() {
   const c = cfg(), e = c.empresa;
@@ -418,7 +441,7 @@ function vSet() {
     <div class="row wrap"><button class="btn" data-a="uCheck" ${V.upd?.busy ? "disabled" : ""}>${ico("refresh")}Verificar agora</button><button class="btn" data-a="uPasta">${V.pasta ? "Trocar pasta" : "Conectar pasta"}</button></div>
     <p class="hint mt6">A extensão procura versão nova a cada 6 horas. Com a pasta conectada, atualizar é um clique.</p>
     <div class="h">Dados</div>
-    <div class="row wrap"><button class="btn" data-a="tab" data-t="hist">${ico("hist")}Histórico</button><button class="btn" data-a="backup">${ico("down")}Exportar backup</button><button class="btn" data-a="restore">${ico("up")}Restaurar backup</button></div>
+    <div class="row wrap"><button class="btn" data-a="tab" data-t="hist">${ico("hist")}Histórico</button><button class="btn ${errosNovos() ? "dng" : ""}" data-a="eView">${ico("x")}Registro de erros${st.errors.length ? ` (${st.errors.length})` : ""}</button><button class="btn" data-a="backup">${ico("down")}Exportar backup</button><button class="btn" data-a="restore">${ico("up")}Restaurar backup</button></div>
     <p class="hint mt6">O backup inclui grupos, modelos, campanhas e ajustes. Tudo fica só neste navegador.</p>
     <div class="sep"></div>
     ${V.resetAsk ? `<div class="row"><button class="btn fill-dng" data-a="reset">Confirmar: apagar tudo</button><button class="btn" data-a="resetNo">Cancelar</button></div>`
@@ -427,18 +450,18 @@ function vSet() {
 }
 
 // ================= render
-const VIEWS = { home: vHome, camp: () => V.camp ? vCampEdit() : vCampList(), groups: vGroups, tpl: vTpl, hist: vHist, set: vSet };
+const VIEWS = { home: vHome, camp: () => V.camp ? vCampEdit() : vCampList(), groups: vGroups, tpl: vTpl, hist: vHist, set: vSet, err: vErr };
 // assinatura 61labs.com.br no rodapé de todas as telas
 const SIGN = `<footer class="sign">Desenvolvido por <a href="${U.SIGN.url}" target="_blank" rel="noopener">${U.SIGN.por}</a></footer>`;
 function render() {
   const a = document.activeElement, id = focusNext?.id || a?.id, pos = focusNext?.pos ?? a?.selectionStart, app = $("#app"), top = app.scrollTop;
-  const r = st.run, tab = V.tab === "hist" ? "home" : V.tab;
+  const r = st.run, tab = V.tab === "hist" ? "home" : V.tab === "err" ? "set" : V.tab, novos = errosNovos();
   focusNext = null;
   $("#rail").className = r ? "on" : "";
   $("#hdr").innerHTML = `<div class="brand"><svg class="logo" role="img" aria-label="MF Metalúrgica Fibral"><use href="#mf"/></svg><div><b>FIBRAL</b><span>Divulgação em grupos</span></div></div>
     <div class="pill ${r ? "on" : ""}"><i class="dot"></i><span>${r ? `${esc(r.label)} ${r.done}/${r.total}` : "Pronto"}</span></div>
     ${r ? `<button class="btn sm dng ic" data-a="stop" aria-label="Parar execução" title="Parar">${ico("stop")}</button>` : ""}`;
-  $("#tabs").innerHTML = TABS.map(([k, l, i]) => `<button data-a="tab" data-t="${k}" ${tab === k ? 'aria-current="page"' : ""}>${ico(i)}${l}</button>`).join("");
+  $("#tabs").innerHTML = TABS.map(([k, l, i]) => `<button data-a="tab" data-t="${k}" ${tab === k ? 'aria-current="page"' : ""}>${ico(i)}${l}${k === "set" && novos ? `<b class="dotn" title="${novos} erro(s) novo(s)">${novos > 9 ? "9+" : novos}</b>` : ""}</button>`).join("");
   app.innerHTML = (V.camp || V.tpl ? "" : vUpdate()) + VIEWS[V.tab]() + SIGN;
   app.scrollTop = top;
   if (id) { const n = document.getElementById(id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }
@@ -499,7 +522,7 @@ const ACT = {
       await save({ update: null, updatedTo: { versao: info.versao, novidades: info.novidades || [] } });
       UPD.badge(null); V.upd.msg = "Reiniciando…"; render();
       setTimeout(() => chrome.runtime.reload(), 500); // relê os arquivos novos; o painel fecha e é só abrir de novo
-    } catch (e) { V.upd = { err: e.name === "AbortError" ? "Nenhuma pasta foi escolhida. Clique em Atualizar agora e selecione a pasta da extensão." : `Não foi possível atualizar: ${e.message}` }; }
+    } catch (e) { if (e.name !== "AbortError") logErr("atualizacao", e.message, { de: VERSAO, para: st.update?.versao || "" }, e.stack); V.upd = { err: e.name === "AbortError" ? "Nenhuma pasta foi escolhida. Clique em Atualizar agora e selecione a pasta da extensão." : `Não foi possível atualizar: ${e.message}` }; }
   },
   uCheck: async () => {
     const r = await chrome.runtime.sendMessage({ cmd: "checkUpdate" });
@@ -639,6 +662,13 @@ const ACT = {
     V.tpl = null; V.err = ""; toast("Modelo salvo");
   },
 
+  // registro de erros
+  eView: () => { V.tab = "err"; V.eopen = null; save({ errorsSeen: Date.now() }); goTop(); },
+  eOpen: d => { V.eopen = V.eopen === d.k ? null : d.k; },
+  eExport: () => download(`fibral-erros-${U.ymd()}.json`, JSON.stringify(relatorio(), null, 2)),
+  eCopy: async () => { try { await navigator.clipboard.writeText(JSON.stringify(relatorio(), null, 2)); toast("Relatório copiado"); } catch { toast("Não foi possível copiar"); } },
+  eClear: () => { const prev = st.errors; save({ errors: [] }); toast("Registro de erros limpo", () => save({ errors: prev })); },
+
   // histórico / ajustes
   hClear: () => { const prev = st.log; save({ log: [] }); toast("Histórico limpo", () => save({ log: prev })); },
   hExport: () => download("historico-fibral.csv", U.toCsv(st.log.map(e => ({ ...e, ts: new Date(e.ts).toISOString() })), ["ts", "level", "camp", "msg"]), "text/csv"),
@@ -649,7 +679,7 @@ const ACT = {
   reset: async () => {
     await S.clear();
     await S.set({ templates: SEED.templates, settings: { empresa: { ...U.EMPRESA } }, seedV: SEED.versao });
-    Object.assign(st, { groups: [], campaigns: [], log: [], counter: {}, run: null, extracted: [], extractedPriv: "", update: null, updatedTo: null });
+    Object.assign(st, { groups: [], campaigns: [], log: [], counter: {}, run: null, extracted: [], extractedPriv: "", update: null, updatedTo: null, errors: [] });
     V.resetAsk = false; V.sel = []; toast("Dados apagados. Os modelos prontos foram mantidos.");
   },
 };
@@ -657,7 +687,8 @@ const ACT = {
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-a]");
   if (!el || el.tagName === "SELECT" || el.disabled) return;
-  await ACT[el.dataset.a]?.(el.dataset, el);
+  try { await ACT[el.dataset.a]?.(el.dataset, el); }
+  catch (err) { logErr("painel", err.message, { acao: el.dataset.a, tela: V.tab }, err.stack); toast("Algo deu errado. O erro foi registrado em Ajustes › Registro de erros."); }
   render();
 });
 document.addEventListener("input", e => {

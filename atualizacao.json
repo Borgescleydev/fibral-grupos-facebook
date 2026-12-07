@@ -1,22 +1,21 @@
 {
   "assinatura": "61labs.com.br",
-  "versao": "1.1.0",
-  "ref": "v1.1.0",
+  "versao": "1.2.0",
+  "ref": "v1.2.0",
   "data": "2026-12-07",
   "novidades": [
-    "Busca de grupos com filtro de tipo de entrada (livres ou restritos)",
-    "Atualização pelo painel: aviso de nova versão e botão Atualizar agora"
+    "Registro de erros em Ajustes, com relatório para enviar ao suporte"
   ],
   "arquivos": [
     {
       "caminho": "background.js",
-      "sha256": "cb5064726184b45df2b2f97ecc174eda728aa51bfad358552319cfafe4fa7ea1",
-      "bytes": 13588
+      "sha256": "ae54601c4625dc7dd0874d83bdba2bc3ca531b8ad8be1cc67714d6aa4ac6bb9f",
+      "bytes": 15251
     },
     {
       "caminho": "content.js",
-      "sha256": "70e3fcd6f45d3de6fa3c6100c9c29a6fd82f24b2e31838f879100709cf0d59a7",
-      "bytes": 8899
+      "sha256": "a53743ecfda754986c6423e7bafa0929bb795645f530076358fc9eccec674468",
+      "bytes": 9590
     },
     {
       "caminho": "fontes/archivo-black.woff2",
@@ -60,7 +59,7 @@
     },
     {
       "caminho": "manifest.json",
-      "sha256": "488b6c916f6d0fdff04ae2776f0e72c198577ca1431bbcf9299418b3f38971ef",
+      "sha256": "48ce46cc411046553c069637650ac80bbc184121fd003fc7e801603a596a8e56",
       "bytes": 1187
     },
     {
@@ -125,8 +124,8 @@
     },
     {
       "caminho": "panel.css",
-      "sha256": "cb9b82c7b34f4f7b3970c034fae2478b597835e56590c13aea75cf72f69a4a38",
-      "bytes": 26966
+      "sha256": "edb4de1bd0825dd36cacb4eda4ee891eab6e974ea739d76b5ed89b0b8ed00a70",
+      "bytes": 27860
     },
     {
       "caminho": "panel.html",
@@ -135,8 +134,8 @@
     },
     {
       "caminho": "panel.js",
-      "sha256": "d7f76fa762ed0d7371db8d51b90d83c4d2528111f19a9a7fbd9d6a635c06af94",
-      "bytes": 71802
+      "sha256": "c78c840e90970d5e3c482e70af5c40a8f3801aa7a22d8967729c36f161536814",
+      "bytes": 76027
     },
     {
       "caminho": "seed.js",

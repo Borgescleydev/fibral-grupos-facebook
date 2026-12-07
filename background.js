@@ -15,7 +15,7 @@ const queue = [];
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
 chrome.alarms.create("tick", { periodInMinutes: 1 });
 chrome.alarms.create("atualizacao", { periodInMinutes: 360 }); // procura versão nova no GitHub a cada 6 h
-const checkUpdate = () => UPD.check().catch(() => {}); // sem internet: tenta de novo no próximo ciclo
+const checkUpdate = () => UPD.check().catch(() => {}); // sem internet: tenta de novo no próximo ciclo (não é erro a registrar)
 chrome.runtime.onStartup.addListener(checkUpdate);
 S.remove("run"); // execução que sobrou de um worker encerrado está morta
 
@@ -39,6 +39,17 @@ async function log(level, msg, camp = "") {
   l.unshift({ ts: Date.now(), level, camp, msg });
   await S.set({ log: l.slice(0, 1000) });
 }
+// registro de erros (storage.errors): o que falhou, onde e com que contexto, para diagnóstico e correção numa próxima versão.
+// Só o background grava (o painel manda por mensagem), assim não há duas escritas concorrentes na mesma chave.
+async function logErr(where, msg, ctx = {}, stack = "") {
+  try {
+    const l = (await get("errors")) || [];
+    l.unshift({ ts: Date.now(), where, msg: String(msg).slice(0, 500), stack: String(stack || "").slice(0, 2000), ctx, v: chrome.runtime.getManifest().version });
+    await S.set({ errors: l.slice(0, 300) });
+  } catch {}
+}
+self.addEventListener("error", e => logErr("executor", e.message || "erro não tratado", { arquivo: e.filename, linha: e.lineno }, e.error?.stack));
+self.addEventListener("unhandledrejection", e => logErr("executor", e.reason?.message || String(e.reason), {}, e.reason?.stack));
 async function counter() {
   const c = await get("counter");
   return c?.day === U.ymd() ? c : { day: U.ymd() };
@@ -101,7 +112,7 @@ async function ask(tabId, msg, url) {
     try { return await chrome.tabs.sendMessage(tabId, msg); }
     catch { if (t === 0 && url) await goto(tabId, url); }
   }
-  return { err: "a página do Facebook não respondeu (recarregue a aba)" };
+  return { err: "a página do Facebook não respondeu (recarregue a aba)", code: "noReply" };
 }
 
 // ---- tarefas
@@ -176,6 +187,8 @@ async function runCampaign(job) {
       if (g && r?.code === "approval") await patch("groups", g.id, x => { x.status = "pendente"; });
       if (g && r?.code === "notMember") await patch("groups", g.id, x => { if (x.status === "membro") x.status = "novo"; });
       await log("err", `${ROTULO[c.type]} em ${name}: ${r?.err || "sem resposta"}`, c.name);
+      // "não participa" e "pede aprovação" são situação do grupo, não defeito: ficam só no histórico
+      if (!["notMember", "approval"].includes(r?.code)) await logErr("facebook", `${ROTULO[c.type]}: ${r?.err || "sem resposta"}`, { acao: c.type, campanha: c.name, grupo: g?.name || "feed", url, codigo: r?.code || "", pagina: r?.diag || null }, r?.stack);
       if (streak >= cfg.maxFails) { status = `interrompida (${streak} falhas seguidas)`; break; }
     }
     await setRun({ done, ok, fail });
@@ -200,7 +213,7 @@ async function runExtract(job) {
   if (r?.found) {
     await S.set({ extracted: r.found, extractedSrc: job.source, extractedQuery: job.query || "", extractedPriv: priv });
     await log(r.found.length ? "ok" : "warn", `Leitura (${label}): ${r.found.length} grupo(s)${priv ? ` de ${r.scanned ?? "?"} lido(s)` : ""}`);
-  } else await log("err", `Leitura (${label}) falhou: ${r?.err || "sem resposta"}`);
+  } else { await log("err", `Leitura (${label}) falhou: ${r?.err || "sem resposta"}`); await logErr("facebook", `Leitura de grupos: ${r?.err || "sem resposta"}`, { acao: "extract", origem: job.source, busca: job.query || "", filtro: priv, url, pagina: r?.diag || null }, r?.stack); }
 }
 
 async function next() {
@@ -209,7 +222,7 @@ async function next() {
   if (!job) return;
   cur = { stop: false, job, run: {} };
   try { await (job.kind === "campaign" ? runCampaign : runExtract)(job); }
-  catch (e) { await log("err", `Erro inesperado: ${e.message}`); }
+  catch (e) { await log("err", `Erro inesperado: ${e.message}`); await logErr("executor", e.message, { tarefa: job.kind, id: job.id || job.source || "" }, e.stack); }
   cur = null;
   await S.remove("run");
   next();
@@ -246,6 +259,7 @@ chrome.runtime.onMessage.addListener((m, _s, reply) => {
     reply({ queued: enqueue({ kind: "campaign", id: "adhoc", c: { id: "adhoc", name, type: m.type, groupIds: m.ids, templateIds: [], min: null, max: null } }) });
   }
   else if (m.cmd === "extract") { enqueue({ kind: "extract", source: m.source, query: m.query, priv: m.priv, tabId: m.tabId }); reply({}); }
+  else if (m.cmd === "logErr") logErr(m.where, m.msg, m.ctx, m.stack).then(() => reply({}));
   else if (m.cmd === "checkUpdate") UPD.check().then(u => reply({ update: u }), e => reply({ err: e.message }));
   else if (m.cmd === "stop") {
     queue.length = 0;

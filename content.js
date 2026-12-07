@@ -144,10 +144,17 @@ async function extract({ priv = "" } = {}) {
   return { found: all.filter(match).map(g => ({ ...g, privacy: g.privacy || (priv === "publico" && filtered ? "publico" : ""), name: g.name || g.id })), scanned: all.length };
 }
 
+// retrato da página no momento da falha: é o que permite corrigir os seletores quando o Facebook muda a tela
+const diag = () => {
+  try {
+    const rotulos = [...new Set([...document.querySelectorAll('[role="button"]')].map(b => label(b).replace(/\s+/g, " ").slice(0, 40)).filter(Boolean))].slice(0, 40);
+    return { url: location.href.slice(0, 200), idioma: document.documentElement.lang || "", titulo: document.title.slice(0, 80), janela: !!document.querySelector('[role="dialog"]'), posts: document.querySelectorAll('[role="article"]').length, botoes: rotulos };
+  } catch { return null; }
+};
 chrome.runtime.onMessage.addListener((m, _s, reply) => {
   if (m.cmd === "abort") { aborted = true; reply({}); return; }
   aborted = false;
   const fn = { engage, post, join, invite, extract, check }[m.cmd];
-  if (fn) fn(m).then(reply, e => reply({ err: e.message }));
+  if (fn) fn(m).then(r => reply(r?.err ? { ...r, diag: diag() } : r), e => reply({ err: e.message, code: "exception", stack: e.stack, diag: diag() }));
   return true;
 });

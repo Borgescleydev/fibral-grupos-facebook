@@ -32,6 +32,12 @@ Ao clicar em **Atualizar agora**:
 
 Grupos, campanhas, modelos e ajustes são preservados.
 
+## Registro de erros
+
+Toda falha fica guardada em **Ajustes › Registro de erros**, com data, versão, a ação, o grupo e um retrato da página do Facebook no momento (endereço, idioma e rótulos dos botões visíveis). O ícone de Ajustes mostra um contador quando há erro novo.
+
+**Baixar relatório** gera um arquivo `fibral-erros-AAAA-MM-DD.json` com os erros e o histórico recente. Envie esse arquivo para o suporte: é com ele que a correção sai na próxima atualização. O relatório não leva os textos dos modelos nem a lista completa de grupos; leva o nome e o endereço dos grupos em que houve falha.
+
 ## Publicar uma versão nova (desenvolvimento)
 
 ```
