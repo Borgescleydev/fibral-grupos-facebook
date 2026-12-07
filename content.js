@@ -6,7 +6,27 @@ const rand = (a, b) => (a + Math.random() * (b - a)) * 1000;
 const label = b => (b.getAttribute("aria-label") || b.textContent || "").trim();
 const btn = (root, re) => [...root.querySelectorAll('[role="button"]')].find(b => re.test(label(b)));
 const dialog = () => [...document.querySelectorAll('[role="dialog"]')].pop();
-const typeInto = (box, text) => { box.focus(); document.execCommand("insertText", false, text); };
+// digita preservando parágrafos: uma linha por vez, com quebra de parágrafo de verdade entre elas (o editor do Facebook
+// descarta "\n" quando o texto entra de uma vez). Se as quebras não aparecerem, refaz colando o texto.
+const lines = t => String(t).replace(/\r/g, "").split("\n");
+const breaks = box => box.querySelectorAll("p, div, br").length;
+async function typeText(box, text) {
+  const ls = lines(text), want = ls.length - 1;
+  box.focus();
+  for (let i = 0; i < ls.length; i++) {
+    if (i) { document.execCommand("insertParagraph"); await sleep(40); }
+    if (ls[i]) { document.execCommand("insertText", false, ls[i]); await sleep(40); }
+  }
+  await sleep(300);
+  if (want && breaks(box) < want) { // plano B: selecionar tudo e colar
+    box.focus(); document.execCommand("selectAll"); document.execCommand("delete"); await sleep(200);
+    const dt = new DataTransfer(); dt.setData("text/plain", text);
+    box.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+    await sleep(500);
+  }
+  const flat = s => String(s).replace(/\s+/g, ""), got = flat(box.innerText || box.textContent);
+  return { ok: got.includes(flat(ls.filter(Boolean).pop() || "")) && got.startsWith(flat(ls.find(Boolean) || "").slice(0, 20)), quebras: breaks(box), esperado: want };
+}
 const RESERVED = ["feed", "joins", "discover", "search", "create", "category", "notifications", "your_groups", "browse"];
 const JOIN_RE = /^(participar( do grupo)?|join( group)?)$/i;
 const COMPOSE_RE = /^(escreva algo|write something|no que você está pensando|what's on your mind|criar publicação|create (a )?(public )?post)/i;
@@ -47,7 +67,7 @@ async function engage({ comments, doLike, doComment, count, min, max }) {
       await sleep(1200);
       const box = post.querySelector('[role="textbox"][contenteditable="true"]');
       if (box) {
-        typeInto(box, comments[Math.random() * comments.length | 0]);
+        await typeText(box, comments[Math.random() * comments.length | 0].replace(/\s*\n+\s*/g, " ")); // comentário é uma linha só: Enter envia
         await sleep(600);
         box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true }));
       }
@@ -81,9 +101,10 @@ async function post({ text, image }) {
   if (!c) { press(btn(document, COMPOSE_RE) || open); c = await waitFor(composer, 8000); } // segunda tentativa com o clique completo
   if (!c) return { err: "a janela de publicação não abriu", code: "composerNotOpen" };
   await sleep(800);
-  c.box.click(); typeInto(c.box, text);
-  await sleep(500);
+  c.box.click();
+  const typed = await typeText(c.box, text);
   if (!(c.box.textContent || "").trim()) return { err: "o texto não entrou no campo de publicação", code: "textNotTyped" };
+  if (!typed.ok) return { err: "o texto entrou incompleto no campo de publicação", code: "textIncomplete", texto: typed };
   if (image) {
     const find = () => c.dlg.querySelector('input[type="file"][accept*="image"]') || document.querySelector('[role="dialog"] input[type="file"][accept*="image"]');
     if (!find()) btn(c.dlg, /foto|photo/i)?.click();

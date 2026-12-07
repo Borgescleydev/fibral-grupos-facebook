@@ -1,0 +1,102 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Guia de instalação · MF Fibral Divulgação em Grupos</title>
+<meta name="author" content="61labs.com.br">
+<style>
+@font-face{font-family:Archivo;src:url(../../fontes/archivo.woff2);font-weight:400 800}
+@font-face{font-family:"Archivo Black";src:url(../../fontes/archivo-black.woff2)}
+@font-face{font-family:"Barlow Condensed";src:url(../../fontes/barlow-condensed-700.woff2);font-weight:700}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:11.5pt/1.5 Archivo,sans-serif;color:#0A1220;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;height:297mm;padding:16mm 17mm 18mm;position:relative;page-break-after:always;overflow:hidden}
+.pg:last-child{page-break-after:auto}
+.capa{background:linear-gradient(135deg,#0E2A4F,#123869);color:#fff;padding:0}
+.capa .topo{padding:17mm 17mm 12mm}
+.logo{display:flex;align-items:center;gap:12px}.logo svg{width:68px;height:42px}
+.logo b{font:400 26pt/1 "Archivo Black";display:block}.logo span{font:700 9.5pt/1 "Barlow Condensed";letter-spacing:.2em;text-transform:uppercase;color:#6FA0F0;display:block;margin-top:5px}
+.rot{font:700 10pt "Barlow Condensed";letter-spacing:.2em;text-transform:uppercase;color:#6FA0F0}
+.capa h1{font:800 34pt/1.05 Archivo;letter-spacing:-.02em;margin:22mm 0 5mm;max-width:13em}
+.capa .lead{font-size:13pt;color:#D5DDE8;max-width:30em}
+.capa .corpo{background:#fff;color:#0A1220;padding:10mm 17mm;position:absolute;left:0;right:0;bottom:0;height:132mm}
+.pre{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm;margin-top:5mm}
+.pre div{border:1px solid #D5DAE1;border-radius:10px;padding:4mm}.pre b{display:block;margin-bottom:1mm}.pre span{font-size:10pt;color:#3A4452}
+.sum{margin-top:7mm;counter-reset:s}.sum li{list-style:none;display:flex;gap:3mm;padding:1.6mm 0;border-bottom:1px solid #E6E9ED;font-weight:600}
+.sum li::before{counter-increment:s;content:counter(s);width:6mm;height:6mm;border-radius:50%;background:#1D5FD1;color:#fff;font:700 9pt/6mm Archivo;text-align:center;flex:none}
+h2{font:800 17pt/1.15 Archivo;letter-spacing:-.02em;margin-bottom:2mm}
+.passo{display:flex;gap:5mm;margin-bottom:7mm}.passo>.n{width:11mm;height:11mm;border-radius:50%;background:#1D5FD1;color:#fff;font:400 14pt/11mm "Archivo Black";text-align:center;flex:none}
+.passo>div{flex:1;min-width:0}.passo p{color:#2A323C;margin-bottom:2mm}.passo ul{margin:0 0 2mm 5mm;color:#2A323C}.passo li{margin-bottom:.8mm}
+kbd,.k{font:600 10pt Archivo;background:#EEF3FB;border:1px solid #BFD0EE;border-radius:5px;padding:.3mm 1.8mm;color:#0E2A4F;white-space:nowrap}
+.url{font:600 10pt ui-monospace,Consolas,monospace;background:#0A1220;color:#fff;border-radius:6px;padding:2mm 3mm;display:block;margin:1.5mm 0 2.5mm;word-break:break-all}
+.fig{position:relative;border:1px solid #C9D0D9;border-radius:8px;overflow:hidden;margin-top:2mm;box-shadow:0 2px 8px rgba(10,18,32,.12)}.fig img{display:block;width:100%}
+.hl{position:absolute;border:3px solid #F5A400;border-radius:10px;box-shadow:0 0 0 3px rgba(245,164,0,.25)}
+.nota{border-left:4px solid #F5A400;background:#FFF6E0;padding:2.5mm 4mm;border-radius:0 8px 8px 0;font-size:10.5pt;color:#3A2A00;margin-top:2.5mm}
+.duas{display:grid;grid-template-columns:72mm 1fr;gap:7mm;align-items:start;margin-top:3mm}.tel{border-radius:10px;overflow:hidden;border:1px solid #0A1220;box-shadow:0 3px 10px rgba(10,18,32,.25)}.tel img{display:block;width:100%}
+table{width:100%;border-collapse:collapse;font-size:10.5pt;margin-top:2mm}td{padding:2.2mm 2mm;border-bottom:1px solid #E6E9ED;vertical-align:top}td:first-child{font-weight:700;width:38%}
+.pe{position:absolute;left:17mm;right:17mm;bottom:8mm;display:flex;justify-content:space-between;font:700 8.5pt "Barlow Condensed";letter-spacing:.16em;text-transform:uppercase;color:#8B95A1;border-top:1px solid #E6E9ED;padding-top:2.5mm}
+.cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:8mm}.cab .rot{color:#1D5FD1}
+</style>
+<body>
+<section class="pg capa"><div class="topo">
+  <div class="logo"><svg viewBox="0 0 164 100"><path fill="#fff" d="M0 24 L24 0 L30 0 L50 52 L70 0 L100 0 L100 100 L76 100 L76 46 L58 100 L42 100 L24 46 L24 100 L0 100 Z M100 0 L164 0 L140 24 L100 24 Z"/><path fill="#6FA0F0" d="M100 40 L148 40 L124 64 L100 64 Z"/></svg><div><b>FIBRAL</b><span>Divulgação em grupos</span></div></div>
+  <h1>Guia de instalação da extensão</h1>
+  <p class="lead">Passo a passo para instalar no Google Chrome a extensão que divulga a MF Metalúrgica Fibral nos grupos do Facebook. Leva cerca de 5 minutos.</p></div>
+  <div class="corpo"><p class="rot" style="color:#1D5FD1">Antes de começar</p>
+  <div class="pre"><div><b>Google Chrome</b><span>Instalado e atualizado no computador (Windows, Mac ou Linux).</span></div><div><b>Conta do Facebook</b><span>Já logada no mesmo Chrome em que a extensão será instalada.</span></div><div><b>Uma pasta fixa</b><span>A extensão fica numa pasta do computador que não pode ser apagada nem movida.</span></div></div>
+  <ol class="sum"><li>Baixar a extensão</li><li>Extrair numa pasta fixa</li><li>Ligar o Modo do desenvolvedor no Chrome</li><li>Carregar a pasta da extensão</li><li>Abrir o painel e fixar o ícone</li><li>Conectar a pasta para receber atualizações</li><li>Fazer a primeira divulgação</li></ol></div>
+</section>
+
+<section class="pg"><div class="cab"><span class="rot">Instalação</span><span class="rot">Passos 1 a 3</span></div>
+  <div class="passo"><span class="n">1</span><div><h2>Baixe a extensão</h2><p>Abra o endereço abaixo no Chrome. O download de um arquivo <span class="k">.zip</span> começa sozinho.</p>
+    <span class="url">https://github.com/Borgescleydev/fibral-grupos-facebook/archive/refs/heads/main.zip</span></div></div>
+  <div class="passo"><span class="n">2</span><div><h2>Extraia numa pasta fixa</h2><p>Abra a pasta <span class="k">Downloads</span>, clique com o botão direito no arquivo baixado e escolha <span class="k">Extrair tudo</span>. Extraia dentro de <span class="k">Documentos</span>.</p>
+    <p>Vai aparecer uma pasta chamada <span class="k">fibral-grupos-facebook-main</span>. É ela que o Chrome vai usar.</p>
+    <div class="nota"><b>Importante:</b> não apague, não renomeie e não mude essa pasta de lugar depois de instalar. Se isso acontecer, a extensão para de funcionar.</div></div></div>
+  <div class="passo"><span class="n">3</span><div><h2>Ligue o Modo do desenvolvedor</h2><p>Na barra de endereço do Chrome, digite o endereço abaixo e aperte <kbd>Enter</kbd>:</p><span class="url">chrome://extensions</span>
+    <p>No canto superior direito, ligue a chave <span class="k">Modo do desenvolvedor</span>.</p>
+    <div class="fig"><img src="ext-1.png"><i class="hl" style="left:79.5%;top:1.5%;width:20%;height:11%"></i></div></div></div>
+  <div class="pe"><span>MF Fibral · Divulgação em Grupos</span><span>Desenvolvido por 61labs.com.br · 2</span></div>
+</section>
+
+<section class="pg"><div class="cab"><span class="rot">Instalação</span><span class="rot">Passos 4 e 5</span></div>
+  <div class="passo"><span class="n">4</span><div><h2>Carregue a pasta da extensão</h2><p>Clique em <span class="k">Carregar sem compactação</span>, que aparece depois de ligar o Modo do desenvolvedor.</p>
+    <div class="fig"><img src="ext-2.png" style="height:38mm;object-fit:cover;object-position:top"><i class="hl" style="left:1.4%;top:22%;width:21.5%;height:26%"></i></div>
+    <p style="margin-top:3mm">Na janela que abrir, entre em <span class="k">Documentos</span>, selecione a pasta <span class="k">fibral-grupos-facebook-main</span> e clique em <span class="k">Selecionar pasta</span>.</p>
+    <div class="nota">Se, ao abrir essa pasta, aparecer outra pasta com o mesmo nome dentro dela, selecione a de dentro. A pasta certa é a que contém o arquivo <b>manifest.json</b>.</div>
+    <p style="margin-top:3mm">A extensão aparece na lista com o nome <b>MF Fibral · Divulgação em Grupos</b>:</p>
+    <div class="fig"><img src="ext-3.png"><i class="hl" style="left:8.2%;top:46.5%;width:41%;height:49.5%"></i></div></div></div>
+  <div class="passo"><span class="n">5</span><div><h2>Abra o painel e fixe o ícone</h2><ul><li>Clique no ícone de quebra-cabeça, no canto superior direito do Chrome.</li><li>Ao lado de <b>MF Fibral · Divulgação em Grupos</b>, clique no alfinete para fixar.</li><li>Clique no ícone azul <b>MF</b>: o painel abre na lateral direita.</li></ul></div></div>
+  <div class="pe"><span>MF Fibral · Divulgação em Grupos</span><span>Desenvolvido por 61labs.com.br · 3</span></div>
+</section>
+
+<section class="pg"><div class="cab"><span class="rot">Primeiro uso</span><span class="rot">Passo 6</span></div>
+  <div class="passo"><span class="n">6</span><div><h2>Conecte a pasta para receber atualizações</h2><p>No painel, abra <span class="k">Ajustes</span>, desça até <b>Atualizações</b> e clique em <span class="k">Conectar pasta</span>.</p>
+    <div class="fig" style="width:105mm"><img src="painel-atualizacoes.png"><i class="hl" style="left:40%;top:32%;width:33%;height:17.6%"></i></div>
+    <p style="margin-top:3mm">Selecione a mesma pasta do passo 4 e, quando o Chrome perguntar, clique em <span class="k">Editar arquivos</span>. Isso é feito uma vez só.</p>
+    <p>Quando sair uma versão nova, aparece o aviso abaixo no topo do painel. Clique em <span class="k">Atualizar agora</span>: a extensão se atualiza e reinicia sozinha. Depois é só abrir o painel de novo.</p>
+    <div class="fig" style="width:105mm"><img src="painel-nova-versao.png"></div></div></div>
+  <div class="pe"><span>MF Fibral · Divulgação em Grupos</span><span>Desenvolvido por 61labs.com.br · 4</span></div>
+</section>
+
+<section class="pg"><div class="cab"><span class="rot">Primeiro uso</span><span class="rot">Passo 7</span></div>
+  <div class="passo"><span class="n">7</span><div><h2>Faça a primeira divulgação</h2><div class="duas"><div class="tel"><img src="painel-inicio.png"></div><div>
+    <ul><li>Confira se o Facebook está logado neste Chrome.</li><li>Em <b>Primeiros passos</b>, clique em <span class="k">Importar</span> para trazer os grupos em que você já participa.</li><li>Clique em <span class="k">Nova divulgação</span>.</li><li>Escolha um ou mais modelos prontos.</li><li>Confira os grupos marcados.</li><li>Escolha <b>Agora</b> ou <b>Agendar</b> e confirme.</li></ul>
+    <div class="nota">Durante a execução, a extensão usa uma aba do Facebook. Deixe o Chrome aberto e não feche essa aba. Na primeira vez, teste em 1 ou 2 grupos.</div></div></div></div></div>
+  <h2 style="margin-top:6mm">Cuidados com a conta do Facebook</h2>
+  <ul style="margin-left:5mm;color:#2A323C"><li>Mantenha os limites diários de <b>Ajustes</b>: eles existem para o Facebook não restringir a conta.</li><li>Use mais de um modelo por campanha, para os grupos não receberem sempre o mesmo texto.</li><li>Respeite as regras de cada grupo sobre anúncios.</li></ul>
+  <div class="pe"><span>MF Fibral · Divulgação em Grupos</span><span>Desenvolvido por 61labs.com.br · 5</span></div>
+</section>
+
+<section class="pg"><div class="cab"><span class="rot">Ajuda</span><span class="rot">Dúvidas comuns</span></div>
+  <h2>Se algo não sair como esperado</h2>
+  <table>
+    <tr><td>O Chrome mostra o aviso "Desative as extensões no modo de desenvolvedor"</td><td>É normal para extensões instaladas por pasta. Feche o aviso e mantenha a extensão ativada.</td></tr>
+    <tr><td>"Não foi possível carregar o manifesto"</td><td>A pasta escolhida não é a certa. Escolha a pasta que contém o arquivo <b>manifest.json</b> (veja a nota do passo 4).</td></tr>
+    <tr><td>A extensão sumiu ou aparece com erro</td><td>A pasta foi apagada, renomeada ou movida. Refaça os passos 1 a 4. Para não perder grupos e campanhas, use antes <b>Ajustes › Exportar backup</b> sempre que possível.</td></tr>
+    <tr><td>O painel não abre ao clicar no ícone</td><td>Em <span class="k">chrome://extensions</span>, clique na seta circular do cartão da extensão para recarregar e tente de novo.</td></tr>
+    <tr><td>"Essa não é a pasta desta extensão" ao atualizar</td><td>Foi escolhida outra pasta. Selecione a mesma pasta carregada no passo 4.</td></tr>
+    <tr><td>A postagem falha em alguns grupos</td><td>Só dá para postar nos grupos em que você já participa. Veja o motivo em <b>Início › Atividade recente</b>.</td></tr>
+    <tr><td>Uma ação parou de funcionar</td><td>Abra <b>Ajustes › Registro de erros</b>, clique em <span class="k">Baixar relatório</span> e envie o arquivo para o suporte.</td></tr>
+    <tr><td>Quero usar em outro computador</td><td>Repita este guia nele. Para levar grupos e campanhas, use <b>Ajustes › Exportar backup</b> no computador antigo e <b>Restaurar backup</b> no novo.</td></tr>
+  </table>
+  <div class="pe"><span>MF Fibral · Divulgação em Grupos</span><span>Desenvolvido por 61labs.com.br · 6</span></div>
+</section>
+</body></html>

@@ -1,12 +1,11 @@
 {
   "assinatura": "61labs.com.br",
-  "versao": "1.2.1",
-  "ref": "v1.2.1",
+  "versao": "1.2.2",
+  "ref": "v1.2.2",
   "data": "2026-12-07",
   "novidades": [
-    "Correção: a publicação falhava com \"a janela de publicação não abriu\" quando havia outro aviso aberto no Facebook (ex.: PIN do Messenger)",
-    "Publicação em grupos que têm a etapa Avançar antes de Postar",
-    "Registro de erros mais detalhado sobre as janelas abertas na página"
+    "Correção: o texto das postagens saía sem espaçamento entre os parágrafos",
+    "Guia de instalação em PDF"
   ],
   "arquivos": [
     {
@@ -16,8 +15,8 @@
     },
     {
       "caminho": "content.js",
-      "sha256": "19271e45fafbb2515dfe875bbfb7b406df4efa44436377d66593235fe2f97928",
-      "bytes": 12195
+      "sha256": "fc9bdb642496261ff25e9085539acbf1fb78cf1069e9f2e394ca97ffd40ebf7f",
+      "bytes": 13620
     },
     {
       "caminho": "fontes/archivo-black.woff2",
@@ -61,7 +60,7 @@
     },
     {
       "caminho": "manifest.json",
-      "sha256": "761bdf42c777f79276fcb6bce394d83c799b949297a548f587197ae7332752dd",
+      "sha256": "e6581a253f070b3ee211982ab54ee5286459c85233a9b81cc1d0e21f5662c6e7",
       "bytes": 1187
     },
     {

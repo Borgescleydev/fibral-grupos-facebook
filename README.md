@@ -6,6 +6,8 @@ Desenvolvido por [61labs.com.br](https://61labs.com.br/).
 
 ## Instalar
 
+Guia ilustrado em PDF: [docs/guia-de-instalacao.pdf](docs/guia-de-instalacao.pdf).
+
 1. Nesta página do GitHub, clique em **Code › Download ZIP** e extraia numa pasta fixa (por exemplo `Documentos/fibral-grupos`). Não apague nem mova essa pasta depois.
 2. Abra `chrome://extensions` no Chrome e ligue o **Modo do desenvolvedor** (canto superior direito).
 3. Clique em **Carregar sem compactação** e escolha a pasta extraída (a que tem o arquivo `manifest.json`).

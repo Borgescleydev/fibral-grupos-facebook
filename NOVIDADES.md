@@ -1,5 +1,10 @@
 # Novidades
 
+## 1.2.2 · 2026-12-07
+
+- Correção: o texto das postagens saía sem espaçamento entre os parágrafos
+- Guia de instalação em PDF
+
 ## 1.2.1 · 2026-12-07
 
 - Correção: a publicação falhava com "a janela de publicação não abriu" quando havia outro aviso aberto no Facebook (ex.: PIN do Messenger)
